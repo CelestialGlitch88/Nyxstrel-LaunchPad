@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<script>
+(function(){try{var t=localStorage.getItem("crafting-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"sun":"onyx");document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="onyx"}})();
+</script>
+<title>The Cosmic Workbench · Minecraft Recipe Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme="onyx"]{
+  --bg:#030304;--panel:#09090b;--panel2:#0e0e10;--line:#121215;
+  --text:#e8f0fb;--muted:#91a4bc;--accent:#72e7ff;--accent2:#8b7cff;
+  --accent-hover:#8beeff;--accent-contrast:#031019;
+  --good:#65e6a5;--warn:#ffd166;--bad:#ff6b7a;--radius:16px;
+  --surface-1:#07070a;--surface-2:#0b0b0d;--surface-3:#121215;
+  --line-soft:#0c0c0e;--line-hover:#17171b;--text-dim:#9aacc1;--text-dimmer:#71869f;
+  --ui-font:"Lexend",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display-font:"Space Grotesk","Lexend",ui-sans-serif,system-ui,sans-serif;
+  --pixel-font:"Pixelify Sans","Lexend",ui-sans-serif,system-ui,sans-serif;
+  --retro-font:"Press Start 2P","Lexend",monospace;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="sun"]{
+  --bg:#f4f6fb;--panel:#ffffff;--panel2:#eef2f8;--line:#ccd6e6;
+  --text:#121826;--muted:#56637c;--accent:#0089b3;--accent2:#5a4bd1;
+  --accent-hover:#00a6d9;--accent-contrast:#ffffff;
+  --good:#1a8f5c;--warn:#9c6a00;--bad:#c4293f;
+  --surface-1:#eef2f8;--surface-2:#e6ecf5;--surface-3:#dbe6f2;
+  --line-soft:#d7e0ee;--line-hover:#a9bcd6;--text-dim:#3e4b63;--text-dimmer:#5c6b85}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:16px/1.5 var(--ui-font)}
+main{max-width:1500px;margin:0 auto;padding:24px 24px 20px;position:relative;z-index:1}
+h1,h2{font-family:var(--display-font)}
+.hero{display:flex;justify-content:space-between;gap:22px;align-items:flex-start;margin-bottom:22px}
+.kicker{display:flex;align-items:center;gap:10px;color:var(--accent);font:.62rem/1.5 var(--retro-font);letter-spacing:.04em;text-transform:uppercase}
+.kicker:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+h1{font-size:clamp(2rem,4vw,3rem);line-height:1.05;letter-spacing:-.045em;margin:8px 0}
+.subtitle{color:var(--muted);max-width:720px;margin:0}
+.theme-toggle{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-1);color:var(--text-dim);font-size:.8rem;font-weight:700;white-space:nowrap}
+.theme-toggle:hover{border-color:var(--line-hover);color:var(--text)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:0 22px 22px;margin-bottom:18px;overflow:hidden}
+.card>h2:first-child{margin:0 -22px 18px;padding:20px 22px;border-bottom:1px solid var(--line-soft);font-size:1.05rem;letter-spacing:-.01em;text-transform:none;color:var(--text)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>label{flex:1 1 150px}
+label{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dimmer)}
+input,select{width:100%;padding:12px 14px;margin-top:5px;border:1px solid var(--line);border-radius:11px;background:var(--surface-1);color:var(--text);font:inherit;font-size:.95rem;text-transform:none;letter-spacing:0;outline:none}
+input:hover,select:hover{border-color:var(--line-hover)}input:focus,select:focus{border-color:var(--accent)}
+select{padding-right:40px;appearance:none;-webkit-appearance:none;-moz-appearance:none;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--text-dimmer) 50%),linear-gradient(135deg,var(--text-dimmer) 50%,transparent 50%);background-position:calc(100% - 20px) 54%,calc(100% - 15px) 54%;background-size:5px 5px;background-repeat:no-repeat}
+select option{background:var(--panel);color:var(--text)}
+button{padding:12px 22px;border:1px solid transparent;background:var(--accent);color:var(--accent-contrast);border-radius:11px;font:700 .95rem var(--display-font);cursor:pointer}
+#add:hover,#dl:hover{background:var(--accent-hover)}
+button.sec{background:var(--surface-1);color:var(--text-dim);border-color:var(--line);font-weight:600}
+button.sec:hover{border-color:var(--line-hover);color:var(--text)}
+code{font-family:var(--pixel-font);color:var(--text-dim)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0}
+.grid input{margin:0;font-size:.85rem;padding:10px}
+.li{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line-soft)}
+pre{overflow-x:auto;background:var(--surface-1);border:1px solid var(--line-soft);padding:14px;border-radius:13px;font-size:.8rem;margin:12px 0 0;max-height:340px;color:var(--text-dim)}
+#err{color:var(--bad);min-height:18px;margin-top:8px}
+#inv{display:grid;grid-template-columns:repeat(auto-fill,52px);gap:4px;margin-top:12px;max-height:calc(100vh - 290px);overflow-y:auto;padding:8px;background:var(--surface-1);border:1px solid var(--line-soft);border-radius:13px}
+#inv button{width:52px;height:52px;padding:5px;border:1px solid var(--line);background:var(--surface-2);border-radius:8px}
+#inv button:hover{background:var(--surface-3);border-color:var(--accent)}
+#inv img{width:100%;height:100%;image-rendering:pixelated;display:block}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 560px;gap:20px;align-items:start}
+@media (max-width:1050px){.wrap{grid-template-columns:1fr}.hero{flex-direction:column}}
+aside{position:sticky;top:12px}
+.mc{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.vt{position:relative;display:flex;align-items:center;gap:22px;padding:44px 20px 20px;background:var(--mc-panel);border:3px solid var(--mc-panel);box-shadow:0 0 0 2px var(--mc-out);border-radius:0;margin:4px}
+.vtt{position:absolute;left:20px;top:12px;font:500 20px var(--pixel-font);color:var(--mc-title);letter-spacing:.02em}
+.vg{display:grid;grid-template-columns:repeat(3,72px);gap:6px}
+.slot{width:72px;height:72px;padding:6px;background:var(--mc-slot);border:3px solid;border-color:var(--mc-sb);border-radius:0;position:relative;color:#fff;font:11px var(--pixel-font);overflow:hidden}
+.slot:hover{background:var(--mc-hover)}
+.slot img{width:100%;height:100%;image-rendering:pixelated;display:block}
+.slot.big{width:96px;height:96px;padding:12px}
+.slot b{position:absolute;right:5px;bottom:2px;font:700 16px var(--pixel-font);color:#fff;text-shadow:2px 2px #000}
+.arrow{width:64px;height:44px;flex:none;background:var(--mc-arrow);clip-path:polygon(0 32%,58% 32%,58% 8%,100% 50%,58% 92%,58% 68%,0 68%);font-size:0}
+#held{position:fixed;left:0;top:0;width:48px;height:48px;pointer-events:none;z-index:9;display:none;color:var(--text);font-size:11px}
+#held img{width:100%;height:100%;image-rendering:pixelated}
+.hide{display:none!important}
+:root,:root[data-theme="onyx"]{--mc-panel:#313131;--mc-out:#0d0d0d;--mc-slot:#222;--mc-sb:#0d0d0d #3f3f3f #3f3f3f #0d0d0d;--mc-hover:#2e2e2e;--mc-arrow:#141414;--mc-title:#e8e8e8}
+:root[data-theme="sun"]{--mc-panel:#c6c6c6;--mc-out:#000;--mc-slot:#8b8b8b;--mc-sb:#373737 #fff #fff #373737;--mc-hover:#a0a0a0;--mc-arrow:#8b8b8b;--mc-title:#404040}
+footer{padding:12px 2px 4px;color:var(--text-dimmer);font-size:.72rem;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+footer a{color:var(--text-dim)}
+#starfield{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.45;
+  background-image:radial-gradient(circle,#fff 0 1px,transparent 1.5px),radial-gradient(circle,#8ddcff 0 1px,transparent 1.5px),radial-gradient(circle,#fff 0 .7px,transparent 1.2px),radial-gradient(circle,#bcd8ff 0 .8px,transparent 1.3px),radial-gradient(circle,#fff 0 1.1px,transparent 1.6px);
+  background-size:97px 113px,173px 157px,61px 89px,229px 137px,151px 193px;
+  background-position:17px 23px,81px 59px,5px 71px,113px 12px,44px 150px;
+  mask-image:linear-gradient(to bottom,#fff,transparent 85%);-webkit-mask-image:linear-gradient(to bottom,#fff,transparent 85%);
+  animation:twinkle 7s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.28}to{opacity:.55}}
+@media(prefers-reduced-motion:reduce){#starfield{animation:none;opacity:.4}}
+:root[data-theme="sun"] #starfield{display:none}
+</style>
+</head>
+<body>
+<div id="starfield" aria-hidden="true"></div>
+<main>
+<header class="hero"><div>
+<div class="kicker">Forge Lab · Minecraft</div>
+<h1>The Galactic Workbench</h1>
+<p class="subtitle">Build recipes visually, then export a ready-to-drop Java data pack or Bedrock behavior pack.</p>
+</div><button type="button" id="themeToggle" class="theme-toggle sec" aria-label="Toggle light/dark theme"></button></header>
+<div class="wrap"><div>
+
+<div class="card"><h2>Pack</h2>
+<div class="row">
+<label>Pack name<input id="pn" value="my_recipes"></label>
+<label>Namespace<input id="ns" value="custom"></label>
+<label>Edition<select id="ed"><option value="java">Java (data pack)</option><option value="bedrock">Bedrock (behavior pack)</option></select></label>
+<label>Version<select id="ver"></select></label>
+<label id="pfl">pack_format<input id="pf" type="number" min="1" step="any"></label>
+</div>
+<label style="margin-top:8px">Description<input id="desc" value="Custom crafting recipes"></label>
+</div>
+
+<div class="card"><h2>New recipe</h2>
+<div class="row">
+<label>File name<input id="rn" placeholder="magic_sword"></label>
+<label>Type<select id="rt"><option value="shaped">Crafting (shaped)</option><option value="shapeless">Crafting (shapeless)</option><option value="smelting">Smelting</option><option value="blasting">Blasting</option><option value="smoking">Smoking</option><option value="campfire_cooking">Campfire cooking</option><option value="stonecutting">Stonecutter</option><option value="smithing_transform">Smithing transform</option><option value="smithing_trim">Smithing trim</option></select></label>
+</div>
+<div class="mc"><div class="vt"><div class="vtt" id="vtt">Crafting</div><div class="vg" id="vg"></div><span class="arrow" id="arrow">→</span><button class="slot big" id="vres" title="Result"></button></div><div style="flex:1 1 300px"><div class="grid" id="grid"></div></div></div>
+<div id="role" style="font-size:13px;color:var(--mut)"></div>
+<div style="font-size:12px;color:var(--mut)">Item ids (e.g. <code>diamond</code>, <code>minecraft:stick</code>) or tags (<code>#minecraft:planks</code>). Shapeless ignores position.</div>
+<div class="row" style="margin-top:8px">
+<label id="resl" style="flex:3 1 200px">Result item<input id="res" placeholder="diamond_sword"></label>
+<label id="cntl">Count<input id="cnt" type="number" min="1" max="99" value="1"></label>
+<label id="xl">Experience<input id="xp" type="number" min="0" step="any" value="0.35"></label>
+<label id="ctl">Cook time (ticks)<input id="ct" type="number" min="1" value="200"></label>
+<label id="tpl">Trim pattern<select id="tp"><option>bolt</option><option>coast</option><option>dune</option><option>eye</option><option>flow</option><option>host</option><option>raiser</option><option>rib</option><option>sentry</option><option>shaper</option><option>silence</option><option>snout</option><option>spire</option><option>tide</option><option>vex</option><option>ward</option><option>wayfinder</option><option>wild</option></select></label>
+</div>
+<div style="margin-top:8px"><button id="add">Add recipe</button> <button class="sec" id="clr">Clear grid</button></div>
+<div id="err"></div>
+</div>
+
+<div class="card"><h2>Recipes (<span id="n">0</span>)</h2>
+<div id="list"></div>
+<pre id="prev">Add a recipe to preview its JSON.</pre>
+<div style="margin-top:10px"><button id="dl">Download data pack (.zip)</button> <span id="msg" style="color:var(--mut)"></span></div>
+</div>
+</div>
+<aside><div class="card"><h2>Item picker</h2>
+<input id="q" placeholder="Search items (name or id)…" autocomplete="off">
+<div style="font-size:13px;color:var(--mut);margin-top:6px">Click an item to pick it up, then click a slot to place it. Shift-click a slot to keep holding; right-click clears a slot or drops; Esc drops. Shift-click an item to fill the focused text field instead. <span id="invs">Loading icons…</span></div>
+<div id="inv"></div>
+</div></aside></div>
+<footer><span>Item data: misode/mcmeta · Icons: minecraft-textures · No tracking</span><span>Formats checked against Minecraft 26.3</span></footer>
+<div id="held"></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const V=[["1.20.1",15],["1.20.4",26],["1.20.6",41],["1.21.1",48],["1.21.3",57],["1.21.4",61],["1.21.9",88],["26.1",101.1],["26.2",107.1],["26.3",121]];
+const recipes=[];
+const VB=[["1.20.10",[1,20,10]],["1.21.130",[1,21,130]],["1.26.0",[1,26,0]],["1.26.10",[1,26,10]],["1.26.20",[1,26,20]],["1.26.30",[1,26,30]],["1.26.40",[1,26,40]],["1.26.50",[1,26,50]]];
+const BE=()=>$("ed").value==="bedrock";
+function edition(){
+  const be=BE();$("ver").replaceChildren();
+  (be?VB:V).forEach(([v,f],i)=>$("ver").add(new Option(be?v:`${v} (${f})`,be?i:f)));
+  $("pfl").classList.toggle("hide",be);
+  $("ver").value=be?VB.length-1:121;$("pf").value=121;
+  $("dl").textContent=be?"Download behavior pack (.mcpack)":"Download data pack (.zip)";
+}
+$("ed").onchange=()=>{edition();render()};
+$("ver").onchange=()=>{if(!BE())$("pf").value=$("ver").value;render()};
+edition();
+for(let i=0;i<9;i++){const e=document.createElement("input");e.placeholder="—";e.dataset.i=i;$("grid").append(e)}
+const cells=()=>[...$("grid").children];
+$("clr").onclick=()=>cells().forEach(c=>c.value="");
+
+const id=s=>{s=s.trim().toLowerCase();return s.includes(":")||s.startsWith("#")&&s.includes(":",1)?s:s.startsWith("#")?"#minecraft:"+s.slice(1):"minecraft:"+s};
+const ing=(s,f)=>f>=57?s:s.startsWith("#")?{tag:s.slice(1)}:{item:s};
+const res=(r,f)=>f>=41?{id:r.res,count:r.cnt}:{item:r.res,count:r.cnt};
+
+function build(r,f){
+  if(r.type==="shapeless")
+    return{type:"minecraft:crafting_shapeless",ingredients:r.g.filter(Boolean).map(x=>ing(x,f)),result:res(r,f)};
+  let rows=[0,1,2].map(y=>r.g.slice(y*3,y*3+3)),
+      rs=rows.map((x,i)=>x.some(Boolean)?i:-1).filter(i=>i>=0),
+      cs=[0,1,2].filter(c=>rows.some(x=>x[c]));
+  rows=rs.map(y=>cs.map(c=>rows[y][c]));
+  const key={},map={};let n=0;
+  const pattern=rows.map(row=>row.map(v=>{
+    if(!v)return " ";
+    if(!map[v]){map[v]="ABCDEFGHI"[n++];key[map[v]]=ing(v,f)}
+    return map[v]}).join(""));
+  return{type:"minecraft:crafting_shaped",pattern,key,result:res(r,f)};
+}
+
+const T={
+ shaped:{n:9,r:1,c:1},shapeless:{n:9,r:1,c:1},
+ smelting:{n:1,r:1,k:200,t:["furnace"]},blasting:{n:1,r:1,k:100,t:["blast_furnace"]},
+ smoking:{n:1,r:1,k:100,t:["smoker"]},campfire_cooking:{n:1,r:1,k:600,t:["campfire","soul_campfire"]},
+ stonecutting:{n:1,r:1,c:1},smithing_transform:{n:3,r:1,sm:1},smithing_trim:{n:3,r:0,sm:1}};
+function layout(){
+  const ty=$("rt").value,t=T[ty],ph=t.sm?["Template","Base","Addition"]:t.n===1?["Ingredient"]:[];
+  cells().forEach((c,i)=>{c.classList.toggle("hide",i>=t.n);c.placeholder=ph[i]||"—"});
+  [...$("vg").children].forEach((e,i)=>e.classList.toggle("hide",i>=t.n));
+  $("vg").style.gridTemplateColumns=`repeat(${t.n===9?3:t.n},72px)`;
+  [["vres",t.r],["arrow",t.r],["resl",t.r],["cntl",t.c],["xl",t.k],["ctl",t.k],["tpl",ty==="smithing_trim"]].forEach(([i,on])=>$(i).classList.toggle("hide",!on));
+  $("vtt").textContent={smelting:"Furnace",blasting:"Blast Furnace",smoking:"Smoker",campfire_cooking:"Campfire",stonecutting:"Stonecutter",smithing_transform:"Smithing Table",smithing_trim:"Smithing Table"}[ty]||"Crafting";
+  $("role").textContent=t.sm?"Slots, left to right: template · base · addition":"";
+  if(t.k)$("ct").value=t.k;
+}
+$("rt").onchange=layout;
+const nsv=()=>$("ns").value.trim().toLowerCase().replace(/[^a-z0-9_.-]/g,"_")||"custom";
+const beIng=s=>s.startsWith("#")?{tag:s.slice(1)}:{item:s};
+function buildBE(r){
+  const h={description:{identifier:`${nsv()}:${r.name}`},tags:["crafting_table"],unlock:{context:"AlwaysUnlocked"}},
+        result={item:r.res,count:r.cnt},t=T[r.type],d={description:h.description};
+  if(t.k)return{format_version:"1.12","minecraft:recipe_furnace":{...d,tags:t.t,input:r.g[0],output:r.res}};
+  if(r.type==="stonecutting")return{format_version:"1.12","minecraft:recipe_shapeless":{...d,tags:["stonecutter"],ingredients:[beIng(r.g[0])],result}};
+  if(t.sm){const b={...d,tags:["smithing_table"],template:r.g[0],base:r.g[1],addition:r.g[2]};
+    return r.type==="smithing_transform"?{format_version:"1.12","minecraft:recipe_smithing_transform":{...b,result:r.res}}:{format_version:"1.12","minecraft:recipe_smithing_trim":b}}
+  if(r.type==="shapeless")return{format_version:"1.20.10","minecraft:recipe_shapeless":{...h,ingredients:r.g.filter(Boolean).map(beIng),result}};
+  const j=build(r,57),key={};
+  for(const k in j.key)key[k]=beIng(j.key[k]);
+  return{format_version:"1.20.10","minecraft:recipe_shaped":{...h,pattern:j.pattern,key,result}};
+}
+async function dlBE(){
+  const pn=$("pn").value.trim().replace(/[^\w.-]/g,"_")||"behavior_pack",u=()=>crypto.randomUUID(),z=new JSZip();
+  z.file("manifest.json",JSON.stringify({format_version:2,header:{name:$("pn").value||"Recipes",description:$("desc").value,uuid:u(),version:[1,0,0],min_engine_version:VB[$("ver").value][1]},modules:[{type:"data",uuid:u(),version:[1,0,0]}]},null,2));
+  recipes.forEach(r=>z.file(`recipes/${r.name}.json`,JSON.stringify(buildBE(r),null,2)));
+  const a=document.createElement("a");a.href=URL.createObjectURL(await z.generateAsync({type:"blob"}));a.download=pn+".mcpack";a.click();
+}
+function buildX(r,f){
+  const t=T[r.type],g=r.g,rs=f>=41?{id:r.res}:{item:r.res};
+  if(t.k)return{type:"minecraft:"+r.type,cookingtime:r.ct,experience:r.xp,ingredient:ing(g[0],f),result:f>=57?{id:r.res}:r.res};
+  if(r.type==="stonecutting")return f>=57?{type:"minecraft:stonecutting",ingredient:ing(g[0],f),result:{id:r.res,count:r.cnt}}:{type:"minecraft:stonecutting",ingredient:ing(g[0],f),result:r.res,count:r.cnt};
+  const b={type:"minecraft:"+r.type,template:ing(g[0],f),base:ing(g[1],f),addition:ing(g[2],f)};
+  return r.type==="smithing_transform"?{...b,result:rs}:f>=71?{...b,pattern:"minecraft:"+r.tp}:b;
+}
+const bj=(r,f)=>r.type==="shaped"||r.type==="shapeless"?build(r,f):buildX(r,f);
+const gen=r=>BE()?buildBE(r):bj(r,fmt());
+const fmt=()=>+$("pf").value||121;
+function render(){
+  $("n").textContent=recipes.length;
+  $("list").replaceChildren(...recipes.map((r,i)=>{
+    const d=document.createElement("div");d.className="li";
+    const s=document.createElement("span");s.textContent=`${r.name} — ${r.type}${r.res?` → ${r.cnt}× ${r.res}`:""}`;
+    const b=document.createElement("button");b.className="sec";b.textContent="Remove";
+    b.onclick=()=>{recipes.splice(i,1);render()};
+    d.append(s,b);return d}));
+  $("prev").textContent=recipes.length?recipes.map(r=>`// ${r.name}.json\n`+JSON.stringify(gen(r),null,2)).join("\n\n"):"Add a recipe to preview its JSON.";
+}
+$("pf").oninput=render;
+
+$("add").onclick=()=>{
+  const name=$("rn").value.trim().toLowerCase().replace(/[^a-z0-9_./-]/g,"_"),
+        ty=$("rt").value,t=T[ty],
+        g=cells().map((c,i)=>c.value.trim()&&i<t.n?id(c.value):""),
+        r=$("res").value.trim();
+  $("err").textContent="";
+  if(!name)return $("err").textContent="Need a file name.";
+  if(recipes.some(x=>x.name===name))return $("err").textContent="Name already used.";
+  if(t.sm?g.slice(0,3).some(x=>!x):!g.some(Boolean))return $("err").textContent=t.sm?"Need template, base and addition.":"Need at least one ingredient.";
+  if(t.r&&!r)return $("err").textContent="Need a result item.";
+  recipes.push({name,type:ty,g,res:t.r?id(r):"",xp:+$("xp").value||0,ct:Math.max(1,+$("ct").value||t.k||200),tp:$("tp").value,cnt:Math.max(1,Math.min(99,+$("cnt").value||1))});
+  $("rn").value="";render();
+};
+
+$("dl").onclick=async()=>{
+  $("err").textContent="";
+  if(!recipes.length)return $("msg").textContent="Add a recipe first.";
+  if(BE())return dlBE();
+  const f=fmt(),ns=$("ns").value.trim().toLowerCase().replace(/[^a-z0-9_.-]/g,"_")||"custom",
+        pn=$("pn").value.trim().replace(/[^\w.-]/g,"_")||"datapack",
+        dir=f>=48?"recipe":"recipes",z=new JSZip();
+  const mf=v=>Number.isInteger(v)?v:[Math.floor(v),Math.round((v%1)*10)];
+  z.file("pack.mcmeta",JSON.stringify({pack:f>=88?{min_format:mf(f),max_format:mf(f),description:$("desc").value}:{pack_format:f,description:$("desc").value}},null,2));
+  recipes.forEach(r=>z.file(`data/${ns}/${dir}/${r.name}.json`,JSON.stringify(bj(r,f),null,2)));
+  const blob=await z.generateAsync({type:"blob"});
+  try{
+    const d=await claude.use("downloads");
+    if(d){await d.save({filename:pn+".zip",data:blob});$("msg").textContent="Saved.";return}
+  }catch(e){if(e&&e.code==="declined")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=pn+".zip";a.click();
+};
+render();
+
+// --- item picker (icons: minecraft-textures via jsDelivr) ---
+let last=null,ITEMS=[],BASE="",IDX={};
+document.addEventListener("focusin",e=>{if(e.target.closest("#grid")||e.target.id==="res")last=e.target});
+function pick(it){
+  const t=last||cells().find(c=>!c.value)||cells()[0];
+  t.value=it.id;
+  const i=cells().indexOf(t),nx=cells()[i+1];
+  last=i>=0&&nx?nx:t;last.focus();sync();
+}
+function inv(){
+  const q=$("q").value.trim().toLowerCase(),m=q?ITEMS.filter(i=>i.readable.toLowerCase().includes(q)||i.id.includes(q)):ITEMS;
+  $("inv").replaceChildren(...m.map(it=>{
+    const b=document.createElement("button"),im=new Image();
+    im.src=BASE+it.texture;im.loading="lazy";im.alt=it.readable;
+    b.title=it.readable+"\n"+it.id;b.append(im);
+    b.onmousedown=e=>e.preventDefault();
+    b.onclick=e=>e.shiftKey?pick(it):hold(it);return b}));
+  $("invs").textContent=`${m.length} items.`;
+}
+$("q").oninput=inv;
+(async()=>{
+  const cdn="https://cdn.jsdelivr.net/npm/minecraft-textures@";
+  try{
+    const ix=await (await fetch(cdn+"latest/dist/textures/manifest/index.json")).json(),
+          root=cdn+ix.packageVersion+"/dist/textures/",
+          mf=await (await fetch(root+"manifest/"+ix.latestVersion+".json")).json();
+    BASE=root+"assets/";ITEMS=mf.items.filter(i=>i.id!=="minecraft:frosted_ice");IDX=Object.fromEntries(ITEMS.map(i=>[i.id,i]));inv();sync();
+    $("invs").textContent+=` (icons: ${ix.latestVersion})`;
+  }catch(e){$("invs").textContent="Couldn't load icons — type ids manually."}
+})();
+
+// --- visual slots: pick up one item, place it ---
+let held=null;
+const vg=$("vg"),vres=$("vres");
+for(let i=0;i<9;i++){const b=document.createElement("button");b.className="slot";b.dataset.i=i;vg.append(b)}
+const slots=()=>[...vg.children],tgt=el=>el===vres?$("res"):cells()[+el.dataset.i];
+function draw(el,v,n){
+  el.replaceChildren();el.title="";if(!v)return;
+  const k=id(v),it=IDX[k];el.title=k;
+  if(it){const im=new Image();im.src=BASE+it.texture;el.append(im)}else el.textContent=k.replace(/^#?minecraft:/,"").slice(0,12);
+  if(n>1){const c=document.createElement("b");c.textContent=n;el.append(c)}
+}
+function sync(){
+  slots().forEach((el,i)=>draw(el,cells()[i].value.trim()));
+  draw(vres,$("res").value.trim(),+$("cnt").value||1);
+}
+function showHeld(){
+  const h=$("held");h.replaceChildren();h.style.display=held?"block":"none";
+  if(!held)return;
+  if(held.texture){const im=new Image();im.src=BASE+held.texture;h.append(im)}else h.textContent=held.id.replace(/^#?minecraft:/,"").slice(0,12);
+}
+const hold=it=>{held=it;showHeld()},drop=()=>hold(null);
+[...slots(),vres].forEach(el=>{
+  el.onclick=e=>{
+    const t=tgt(el);
+    if(held){t.value=held.id;if(!e.shiftKey)drop()}
+    else if(t.value.trim()){const k=id(t.value);hold(IDX[k]||{id:k});t.value=""}
+    sync();
+  };
+  el.oncontextmenu=e=>{e.preventDefault();if(held)drop();else{tgt(el).value="";sync()}};
+});
+document.addEventListener("mousemove",e=>{$("held").style.transform=`translate(${e.clientX+10}px,${e.clientY+10}px)`});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")drop()});
+document.addEventListener("contextmenu",e=>{if(held){e.preventDefault();drop()}});
+document.addEventListener("input",sync);
+$("clr").addEventListener("click",sync);
+layout();sync();
+
+const themeToggle=$("themeToggle");
+const themeLabel=()=>themeToggle.textContent=document.documentElement.dataset.theme==="sun"?"☀ Sun":"● Onyx";
+themeLabel();
+themeToggle.onclick=()=>{
+  const n=document.documentElement.dataset.theme==="sun"?"onyx":"sun";
+  document.documentElement.dataset.theme=n;
+  try{localStorage.setItem("crafting-theme",n)}catch(e){}
+  themeLabel();
+};
+</script>
+</body>
+</html>
