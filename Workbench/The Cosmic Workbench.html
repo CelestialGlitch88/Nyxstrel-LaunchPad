@@ -7,7 +7,7 @@
 <script>
 (function(){try{var t=localStorage.getItem("crafting-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"sun":"onyx");document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="onyx"}})();
 </script>
-<title>The Cosmic Workbench · Minecraft Recipe Generator</title>
+<title>The Galactic Workbench · Minecraft Recipe Generator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -147,22 +147,22 @@ footer a{color:var(--text-dim)}
 <div style="font-size:13px;color:var(--mut);margin-top:6px">Click an item to pick it up, then click a slot to place it. Shift-click a slot to keep holding; right-click clears a slot or drops; Esc drops. Shift-click an item to fill the focused text field instead. <span id="invs">Loading icons…</span></div>
 <div id="inv"></div>
 </div></aside></div>
-<footer><span>Item data: misode/mcmeta · Icons: minecraft-textures · No tracking</span><span>Formats checked against Minecraft 26.3</span></footer>
+<footer><span>Item data: misode/mcmeta · Icons: minecraft-textures · No tracking</span><span>Formats checked against Minecraft 26.4</span></footer>
 <div id="held"></div>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const V=[["1.20.1",15],["1.20.4",26],["1.20.6",41],["1.21.1",48],["1.21.3",57],["1.21.4",61],["1.21.9",88],["26.1",101.1],["26.2",107.1],["26.3",121]];
+const V=[["1.20.1",15],["1.20.4",26],["1.20.6",41],["1.21.1",48],["1.21.3",57],["1.21.4",61],["1.21.9",88],["26.1",101.1],["26.2",107.1],["26.3",121],["26.4",129]];
 const recipes=[];
-const VB=[["1.20.10",[1,20,10]],["1.21.130",[1,21,130]],["1.26.0",[1,26,0]],["1.26.10",[1,26,10]],["1.26.20",[1,26,20]],["1.26.30",[1,26,30]],["1.26.40",[1,26,40]],["1.26.50",[1,26,50]]];
+const VB=[["1.20.10",[1,20,10]],["1.21.130",[1,21,130]],["1.26.0",[1,26,0]],["1.26.10",[1,26,10]],["1.26.20",[1,26,20]],["1.26.30",[1,26,30]],["1.26.40",[1,26,40]],["1.26.50",[1,26,50]],["1.26.60",[1,26,60]]];
 const BE=()=>$("ed").value==="bedrock";
 function edition(){
   const be=BE();$("ver").replaceChildren();
   (be?VB:V).forEach(([v,f],i)=>$("ver").add(new Option(be?v:`${v} (${f})`,be?i:f)));
   $("pfl").classList.toggle("hide",be);
-  $("ver").value=be?VB.length-1:121;$("pf").value=121;
+  $("ver").value=be?VB.length-1:129;$("pf").value=129;
   $("dl").textContent=be?"Download behavior pack (.mcpack)":"Download data pack (.zip)";
 }
 $("ed").onchange=()=>{edition();render()};
@@ -236,7 +236,7 @@ function buildX(r,f){
 }
 const bj=(r,f)=>r.type==="shaped"||r.type==="shapeless"?build(r,f):buildX(r,f);
 const gen=r=>BE()?buildBE(r):bj(r,fmt());
-const fmt=()=>+$("pf").value||121;
+const fmt=()=>+$("pf").value||129;
 function render(){
   $("n").textContent=recipes.length;
   $("list").replaceChildren(...recipes.map((r,i)=>{
@@ -284,6 +284,7 @@ render();
 
 // --- item picker (icons: minecraft-textures via jsDelivr) ---
 let last=null,ITEMS=[],BASE="",IDX={};
+const EXTRA="brittle_ice calcite_pillar calcite_slab calcite_stairs calcite_wall chiseled_packed_ice chiseled_soulshale frostbite_spawn_egg ice_ball ice_crystal icicle music_disc_flurry packed_ice_brick_slab packed_ice_brick_stairs packed_ice_brick_wall packed_ice_bricks polished_calcite polished_calcite_brick_slab polished_calcite_brick_stairs polished_calcite_brick_wall polished_calcite_bricks polished_calcite_slab polished_calcite_stairs polished_calcite_wall snow_brick_slab snow_brick_stairs snow_brick_wall snow_bricks".split(" ").map(n=>({id:"minecraft:"+n,readable:n.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase())}));
 document.addEventListener("focusin",e=>{if(e.target.closest("#grid")||e.target.id==="res")last=e.target});
 function pick(it){
   const t=last||cells().find(c=>!c.value)||cells()[0];
@@ -295,8 +296,9 @@ function inv(){
   const q=$("q").value.trim().toLowerCase(),m=q?ITEMS.filter(i=>i.readable.toLowerCase().includes(q)||i.id.includes(q)):ITEMS;
   $("inv").replaceChildren(...m.map(it=>{
     const b=document.createElement("button"),im=new Image();
-    im.src=BASE+it.texture;im.loading="lazy";im.alt=it.readable;
-    b.title=it.readable+"\n"+it.id;b.append(im);
+    b.title=it.readable+"\n"+it.id;
+    if(it.texture){im.src=BASE+it.texture;im.loading="lazy";im.alt=it.readable;b.append(im)}
+    else{b.textContent=it.readable;b.style.cssText="font-size:9px;line-height:1.1;overflow:hidden;word-break:break-word;color:var(--text-dim)"}
     b.onmousedown=e=>e.preventDefault();
     b.onclick=e=>e.shiftKey?pick(it):hold(it);return b}));
   $("invs").textContent=`${m.length} items.`;
@@ -308,7 +310,7 @@ $("q").oninput=inv;
     const ix=await (await fetch(cdn+"latest/dist/textures/manifest/index.json")).json(),
           root=cdn+ix.packageVersion+"/dist/textures/",
           mf=await (await fetch(root+"manifest/"+ix.latestVersion+".json")).json();
-    BASE=root+"assets/";ITEMS=mf.items.filter(i=>i.id!=="minecraft:frosted_ice");IDX=Object.fromEntries(ITEMS.map(i=>[i.id,i]));inv();sync();
+    BASE=root+"assets/";ITEMS=mf.items.filter(i=>i.id!=="minecraft:frosted_ice");{const have=new Set(ITEMS.map(i=>i.id));ITEMS=ITEMS.concat(EXTRA.filter(i=>!have.has(i.id)))}IDX=Object.fromEntries(ITEMS.map(i=>[i.id,i]));inv();sync();
     $("invs").textContent+=` (icons: ${ix.latestVersion})`;
   }catch(e){$("invs").textContent="Couldn't load icons — type ids manually."}
 })();
@@ -321,7 +323,7 @@ const slots=()=>[...vg.children],tgt=el=>el===vres?$("res"):cells()[+el.dataset.
 function draw(el,v,n){
   el.replaceChildren();el.title="";if(!v)return;
   const k=id(v),it=IDX[k];el.title=k;
-  if(it){const im=new Image();im.src=BASE+it.texture;el.append(im)}else el.textContent=k.replace(/^#?minecraft:/,"").slice(0,12);
+  if(it&&it.texture){const im=new Image();im.src=BASE+it.texture;el.append(im)}else el.textContent=k.replace(/^#?minecraft:/,"").slice(0,12);
   if(n>1){const c=document.createElement("b");c.textContent=n;el.append(c)}
 }
 function sync(){
