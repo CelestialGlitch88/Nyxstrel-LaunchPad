@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nyxstrel LaunchPad — Native C++ Minecraft Launcher for Java, Bedrock &amp; Horizon</title>
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/CelestialGlitch88/Nyxstrel-LaunchPad/main/logo.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    :root {
+      --bg-void: #020308;
+      --bg-nebula: #050814;
+      --glass-bg: rgba(7, 10, 22, 0.84);
+      --glass-border: rgba(139, 92, 246, 0.22);
+      --accent-violet: #8b5cf6;
+      --accent-cyan: #22d3ee;
+      --accent-indigo: #6366f1;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-void);
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Deep-space cosmic backdrop with darker void + subtle nebulae */
+    .cosmos-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse 75% 50% at 15% 8%, rgba(99, 102, 241, 0.12), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 85% 18%, rgba(34, 211, 238, 0.08), transparent 55%),
+        radial-gradient(ellipse 65% 55% at 50% 95%, rgba(139, 92, 246, 0.10), transparent 60%),
+        linear-gradient(180deg, #020308 0%, #040712 52%, #020308 100%);
+    }
+
+    .starfield {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, 0.85), transparent),
+        radial-gradient(1px 1px at 28% 42%, rgba(165, 243, 252, 0.75), transparent),
+        radial-gradient(1.5px 1.5px at 44% 12%, rgba(221, 214, 254, 0.8), transparent),
+        radial-gradient(1px 1px at 63% 27%, rgba(255, 255, 255, 0.7), transparent),
+        radial-gradient(2px 2px at 78% 15%, rgba(103, 232, 249, 0.85), transparent),
+        radial-gradient(1px 1px at 91% 36%, rgba(255, 255, 255, 0.7), transparent),
+        radial-gradient(1.5px 1.5px at 18% 72%, rgba(196, 181, 253, 0.75), transparent),
+        radial-gradient(1px 1px at 36% 85%, rgba(255, 255, 255, 0.65), transparent),
+        radial-gradient(1.5px 1.5px at 58% 68%, rgba(165, 243, 252, 0.75), transparent),
+        radial-gradient(1px 1px at 82% 78%, rgba(255, 255, 255, 0.8), transparent),
+        radial-gradient(1.5px 1.5px at 94% 62%, rgba(196, 181, 253, 0.7), transparent);
+      opacity: 0.65;
+      animation: starPulse 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes starPulse {
+      0% { opacity: 0.48; }
+      100% { opacity: 0.82; }
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 12px 36px rgba(2, 6, 23, 0.55);
+    }
+
+    .glass-card-hover {
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .glass-card-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(34, 211, 238, 0.45);
+      box-shadow: 0 16px 42px rgba(34, 211, 238, 0.12), 0 10px 30px rgba(139, 92, 246, 0.14);
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #f8fafc 0%, #c4b5fd 48%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .orb-ring {
+      box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.35), 0 0 42px rgba(99, 102, 241, 0.22);
+    }
+
+    .tab-active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(34, 211, 238, 0.2));
+      border-color: rgba(103, 232, 249, 0.55);
+      color: #f8fafc;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.14);
+    }
+
+    .pill-active {
+      background: linear-gradient(135deg, #7c3aed, #0891b2);
+      border-color: transparent;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-violet-500/40 selection:text-white">
+  <div class="cosmos-bg" aria-hidden="true"></div>
+  <div class="starfield" aria-hidden="true"></div>
+
+  <!-- Sticky Navigation -->
+  <header class="sticky top-0 z-40 border-b border-violet-500/20 bg-[#020308]/90 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+      <a href="#top" class="flex items-center gap-2.5 text-white focus:outline-none">
+        <img src="https://raw.githubusercontent.com/CelestialGlitch88/Nyxstrel-LaunchPad/main/logo.png" alt="Nyxstrel LaunchPad logo"
+             class="h-9 w-9 rounded-xl object-contain shadow-lg shadow-violet-500/25"
+             onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logo.png';}else{this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');}" />
+        <span class="hidden flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 via-indigo-500 to-cyan-400 text-xs font-extrabold text-white shadow-lg shadow-violet-500/25">NL</span>
+        <span class="text-base font-bold tracking-tight sm:text-lg">Nyxstrel <span class="text-cyan-300">LaunchPad</span></span>
+      </a>
+
+      <nav class="hidden items-center gap-6 text-sm font-medium text-slate-300 md:flex" aria-label="Primary">
+        <a href="#goal" class="home-nav-link transition hover:text-cyan-300">Goal</a>
+        <a href="#editions" class="home-nav-link transition hover:text-cyan-300">Editions</a>
+        <a href="#features" class="home-nav-link transition hover:text-cyan-300">Features</a>
+        <a href="#cli" class="home-nav-link transition hover:text-cyan-300">CLI &amp; Build</a>
+        <a href="#security" class="home-nav-link transition hover:text-cyan-300">Security</a>
+        <button type="button" id="navPrivacyBtn" class="transition hover:text-cyan-300">Privacy</button>
+      </nav>
+
+      <div class="hidden items-center gap-2.5 sm:flex">
+        <a href="https://github.com/CelestialGlitch88/Nyxstrel-LaunchPad" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 rounded-lg border border-violet-400/30 bg-violet-500/10 px-3.5 py-2 text-xs font-semibold text-violet-100 transition hover:border-cyan-400/50 hover:bg-violet-500/20">
+          GitHub Repo
+        </a>
+        <a href="https://github.com/CelestialGlitch88/Nyxstrel-LaunchPad/releases" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-cyan-500 px-3.5 py-2 text-xs font-semibold text-white shadow-md shadow-violet-600/25 transition hover:brightness-110">
+          Releases
+        </a>
+      </div>
+
+      <button id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false"
+              class="inline-flex items-center justify-center rounded-lg border border-violet-400/30 bg-violet-500/10 p-2 text-slate-200 transition hover:border-cyan-400/50 md:hidden">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobileMenu" class="hidden border-t border-violet-500/20 bg-[#03050d]/95 px-4 py-3 md:hidden">
+      <div class="flex flex-col gap-2 text-sm font-medium text-slate-200">
+        <a href="#goal" class="mobile-nav-link home-nav-link rounded-lg px-3 py-2 hover:bg-violet-500/15">Goal</a>
+        <a href="#editions" class="mobile-nav-link home-nav-link rounded-lg px-3 py-2 hover:bg-violet-500/15">Editions</a>
+        <a href="#features" class="mobile-nav-link home-nav-link rounded-lg px-3 py-2 hover:bg-violet-500/15">Features</a>
+        <a href="#cli" class="mobile-nav-link home-nav-link rounded-lg px-3 py-2 hover:bg-violet-500/15">CLI &amp; Build</a>
+        <a href="#security" class="mobile-nav-link home-nav-link rounded-lg px-3 py-2 hover:bg-violet-500/15">Security</a>
+        <button type="button" id="mobilePrivacyBtn" class="rounded-lg px-3 py-2 text-left hover:bg-violet-500/15">Privacy Policy</button>
+        <div class="mt-2 flex gap-2 border-t border-violet-500/20 pt-3">
+          <a href="https://github.com/CelestialGlitch88/Nyxstrel-LaunchPad" target="_blank" rel="noopener noreferrer"
+             class="flex-1 rounded-lg border border-violet-400/30 bg-violet-500/10 py-2 text-center text-xs font-semibold text-violet-100">GitHub</a>
+          <a href="https://github.com/CelestialGlitch88/Nyxstrel-LaunchPad/releases" target="_blank" rel="noopener noreferrer"
+             class="flex-1 rounded-lg bg-gradient-to-r from-violet-600 to-cyan-500 py-2 text-center text-xs font-semibold text-white">Releases</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+    <div id="homeView">
+    <!-- Hero Section -->
+    <section class="pt-10 pb-14 sm:pt-16 sm:pb-20">
+      <div class="grid items-center gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <div class="mb-5 inline-flex flex-wrap items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3.5 py-1.5 text-xs font-semibold text-cyan-200">
+            <span class="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
+            C++17 Native CLI &amp; GTK3 GUI &middot; GPL-3.0-or-later
+          </div>
+
+          <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
+            One orbital launchpad for <span class="gradient-text">Java, Bedrock &amp; Horizon.</span>
+          </h1>
+
+          <p class="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+            <strong class="text-white">Nyxstrel LaunchPad</strong> is a custom, zero-bloat C++17 Minecraft launcher built to run
+            <span class="text-violet-200">Minecraft: Java Edition</span>,
+            <span class="text-cyan-200">Bedrock Edition</span> on Linux, and
+            <span class="text-indigo-200">Horizon (Rust Edition)</span> from a single unified command line and optional GTK3 interface.
+          </p>
+
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a href="#features"
+               class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-600/30 transition hover:brightness-110">
+              Explore All Features
+            </a>
+            <a href="#cli"
+               class="inline-flex items-center gap-2 rounded-xl border border-violet-400/35 bg-violet-500/10 px-5 py-3 text-sm font-semibold text-slate-100 transition hover:border-cyan-400/50 hover:bg-violet-500/20">
+              CLI Quick Start
+            </a>
+            <a href="https://github.com/CelestialGlitch88/Nyxstrel-LaunchPad" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/70 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-violet-400/50 hover:text-white">
+              Source on GitHub
+            </a>
+          </div>
+
+          <div class="mt-8 grid grid-cols-3 gap-3 sm:max-w-md">
+            <div class="glass-card rounded-xl p-3 text-center">
+              <div class="text-lg font-extrabold text-cyan-300">3</div>
+              <div class="text-[11px] font-medium text-slate-400">Editions Unified</div>
+            </div>
+            <div class="glass-card rounded-xl p-3 text-center">
+              <div class="text-lg font-extrabold text-violet-300">5</div>
+              <div class="text-[11px] font-medium text-slate-400">Java Loaders</div>
+            </div>
+            <div class="glass-card rounded-xl p-3 text-center">
+              <div class="text-lg font-extrabold text-indigo-300">0</div>
+              <div class="text-[11px] font-medium text-slate-400">Electron Bloat</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="glass-card orb-ring overflow-hidden rounded-2xl">
+            <div class="flex items-center justify-between border-b border-violet-500/20 bg-[#03050e]/90 px-4 py-3">
+              <div class="flex items-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full bg-violet-400/80"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-cyan-400/80"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-indigo-400/80"></span>
+                <span class="ml-2 font-mono text-xs text-slate-400">nyxstrel-launchpad &mdash; orbital console</span>
+              </div>
+              <span class="rounded-full border border-violet-400/35 bg-violet-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-violet-200">Native C++17</span>
+            </div>
+            <div class="space-y-3 bg-[#02040b]/95 p-5 font-mono text-xs leading-relaxed">
+              <div>
+                <div class="text-slate-500"># Authenticate once via Azure v2 device-code OAuth</div>
+                <div class="text-cyan-300">$ nyxstrel-launchpad login &amp;&amp; nyxstrel-launchpad auth</div>
+                <div class="text-emerald-300/90">user: GalacticLagg19 &middot; status: valid (0600 token)</div>
+              </div>
+              <div class="border-t border-slate-800/80 pt-3">
+                <div class="text-slate-500"># Launch modded Java, Horizon (Rust), or Bedrock</div>
+                <div class="text-violet-300">$ nyxstrel-launchpad instance launch fabric26</div>
+                <div class="text-cyan-300">$ nyxstrel-launchpad horizon nightly</div>
+                <div class="text-indigo-300">$ nyxstrel-launchpad bedrock play</div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 border-t border-slate-800/80 pt-3 text-center">
+                <div class="rounded-lg border border-violet-500/20 bg-[#050816] px-2 py-2">
+                  <div class="text-[11px] font-semibold text-violet-300">Java</div>
+                  <div class="text-[10px] text-slate-400">5 Loaders</div>
+                </div>
+                <div class="rounded-lg border border-cyan-500/20 bg-[#050816] px-2 py-2">
+                  <div class="text-[11px] font-semibold text-cyan-300">Horizon</div>
+                  <div class="text-[10px] text-slate-400">GitHub Releases</div>
+                </div>
+                <div class="rounded-lg border border-indigo-500/20 bg-[#050816] px-2 py-2">
+                  <div class="text-[11px] font-semibold text-indigo-300">Bedrock</div>
+                  <div class="text-[10px] text-slate-400">ELF .so Mods</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Project Goal & Philosophy -->
+    <section id="goal" class="scroll-mt-20 py-12">
+      <div class="glass-card rounded-2xl p-6 sm:p-9">
+        <div class="max-w-3xl">
+          <p class="text-xs font-bold tracking-widest text-cyan-300 uppercase">Mission &amp; Architecture</p>
+          <h2 class="mt-2 text-2xl font-extrabold text-white sm:text-3xl">The Goal of Nyxstrel LaunchPad</h2>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+            Playing across modern Minecraft ecosystems usually forces you to juggle separate launchers—one for Java and mod loaders,
+            another for Bedrock on Linux, and yet another for Horizon's Rust rewrite. <strong class="text-white">Nyxstrel LaunchPad</strong>
+            replaces that sprawl with a single fast, auditable C++17 binary and an optional GTK3 front end that delegates directly to the CLI
+            with zero duplicated logic.
+          </p>
+        </div>
+
+        <div class="mt-7 grid gap-4 md:grid-cols-3">
+          <div class="rounded-xl border border-violet-500/20 bg-[#070d20]/80 p-5">
+            <div class="mb-2 text-sm font-bold text-violet-300">Unified Without Lock-In</div>
+            <p class="text-sm leading-relaxed text-slate-300">
+              Shares your existing <code class="text-cyan-200">~/.minecraft</code> directory with the official launcher and detects
+              Prism, PolyMC, and MultiMC instances—keeping launcher-only data cleanly isolated in
+              <code class="text-cyan-200">nyxstrel-launchpad/</code>.
+            </p>
+          </div>
+          <div class="rounded-xl border border-cyan-500/20 bg-[#070d20]/80 p-5">
+            <div class="mb-2 text-sm font-bold text-cyan-300">Verified &amp; Security-First</div>
+            <p class="text-sm leading-relaxed text-slate-300">
+              Uses Azure v2 Microsoft OAuth with <code class="text-cyan-200">0600</code> refresh-token storage, SHA-1/SHA-256 verification
+              for mods and Horizon builds, HTTPS-only redirects, and direct process spawning without shell interpolation.
+            </p>
+          </div>
+          <div class="rounded-xl border border-indigo-500/20 bg-[#070d20]/80 p-5">
+            <div class="mb-2 text-sm font-bold text-indigo-300">Free Software Forever</div>
+            <p class="text-sm leading-relaxed text-slate-300">
+              Built in standard C++17 with <code class="text-cyan-200">libcurl</code>, <code class="text-cyan-200">nlohmann_json</code>,
+              and optional <code class="text-cyan-200">GTK3</code>—licensed under <strong class="text-white">GPL-3.0-or-later</strong>
+              with no telemetry, no tracking, and no proprietary wrapper.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Edition Explorer -->
+    <section id="editions" class="scroll-mt-20 py-12">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p class="text-xs font-bold tracking-widest text-violet-300 uppercase">Three Runtimes, One LaunchPad</p>
+          <h2 class="mt-2 text-2xl font-extrabold text-white sm:text-3xl">Supported Editions</h2>
+        </div>
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Minecraft Editions">
+          <button type="button" role="tab" data-edition="java" aria-selected="true"
+                  class="edition-tab tab-active rounded-xl border border-violet-400/30 px-4 py-2 text-xs font-semibold text-slate-200 transition sm:text-sm">
+            Java Edition
+          </button>
+          <button type="button" role="tab" data-edition="horizon" aria-selected="false"
+                  class="edition-tab rounded-xl border border-violet-400/30 bg-violet-500/10 px-4 py-2 text-xs font-semibold text-slate-300 transition hover:border-cyan-400/40 sm:text-sm">
+            Horizon (Rust)
+          </button>
+          <button type="button" role="tab" data-edition="bedrock" aria-selected="false"
+                  class="edition-tab rounded-xl border border-violet-400/30 bg-violet-500/10 px-4 py-2 text-xs font-semibold text-slate-300 transition hover:border-cyan-400/40 sm:text-sm">
+            Bedrock (Linux)
+          </button>
+        </div>
+      </div>
+
+      <div id="editionPanel" class="glass-card mt-6 rounded-2xl p-6 sm:p-8"></div>
+    </section>
+
+    <!-- Filterable Current Features Grid -->
+    <section id="features" class="scroll-mt-20 py-12">
+      <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <p class="text-xs font-bold tracking-widest text-cyan-300 uppercase">Complete Capabilities</p>
+          <h2 class="mt-2 text-2xl font-extrabold text-white sm:text-3xl">Current Features</h2>
+        </div>
+
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <label for="featureSearch" class="sr-only">Filter features</label>
+          <input id="featureSearch" type="search" placeholder="Search features (e.g. Modrinth, Horizon, SHA-256)..."
+                 class="w-full rounded-xl border border-violet-400/30 bg-[#070d20]/90 px-4 py-2 text-sm text-slate-100 placeholder-slate-400 focus:border-cyan-400 focus:outline-none sm:w-72" />
+          <span id="featureCount" class="shrink-0 text-xs font-semibold text-cyan-300">12 of 12 features</span>
+        </div>
+      </div>
+
+      <div id="featureFilters" class="mt-5 flex flex-wrap gap-2" role="group" aria-label="Feature Categories">
+        <button type="button" data-cat="all" class="cat-pill pill-active rounded-full border border-violet-400/30 px-3.5 py-1.5 text-xs font-semibold transition">All</button>
+        <button type="button" data-cat="core" class="cat-pill rounded-full border border-violet-400/30 bg-violet-500/10 px-3.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-cyan-400/50">Core &amp; Auth</button>
+        <button type="button" data-cat="modding" class="cat-pill rounded-full border border-violet-400/30 bg-violet-500/10 px-3.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-cyan-400/50">Instances &amp; Mods</button>
+        <button type="button" data-cat="horizon" class="cat-pill rounded-full border border-violet-400/30 bg-violet-500/10 px-3.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-cyan-400/50">Horizon (Rust)</button>
+        <button type="button" data-cat="bedrock" class="cat-pill rounded-full border border-violet-400/30 bg-violet-500/10 px-3.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-cyan-400/50">Bedrock</button>
+        <button type="button" data-cat="interface" class="cat-pill rounded-full border border-violet-400/30 bg-violet-500/10 px-3.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-cyan-400/50">CLI, GUI &amp; Security</button>
+      </div>
+
+      <div id="featuresGrid" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- Interactive CLI & CMake Build Reference -->
+    <section id="cli" class="scroll-mt-20 py-12">
+      <div class="grid gap-6 lg:grid-cols-12">
+        <div class="glass-card rounded-2xl p-6 lg:col-span-7 sm:p-7">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold tracking-widest text-violet-300 uppercase">Command Deck</p>
+              <h2 class="mt-1 text-2xl font-extrabold text-white">CLI Reference</h2>
+            </div>
+            <div id="cliTabs" class="flex flex-wrap gap-1.5">
+              <button type="button" data-cli="java" class="cli-tab pill-active rounded-lg border border-violet-400/30 px-3 py-1.5 text-xs font-semibold transition">Java &amp; Auth</button>
+              <button type="button" data-cli="instances" class="cli-tab rounded-lg border border-violet-400/30 bg-violet-500/10 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Instances &amp; Mods</button>
+              <button type="button" data-cli="profiles" class="cli-tab rounded-lg border border-violet-400/30 bg-violet-500/10 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Profiles</button>
+              <button type="button" data-cli="horizon" class="cli-tab rounded-lg border border-violet-400/30 bg-violet-500/10 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Horizon</button>
+              <button type="button" data-cli="bedrock" class="cli-tab rounded-lg border border-violet-400/30 bg-violet-500/10 px-3 py-1.5 text-xs font-semibold text-slate-300 transition">Bedrock</button>
+            </div>
+          </div>
+
+          <div id="cliList" class="mt-5 space-y-3"></div>
+        </div>
+
+        <div class="glass-card flex flex-col justify-between rounded-2xl p-6 lg:col-span-5 sm:p-7">
+          <div>
+            <p class="text-xs font-bold tracking-widest text-cyan-300 uppercase">Build From Source</p>
+            <h3 class="mt-1 text-xl font-extrabold text-white">CMake &amp; Dependencies</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-300">
+              Requires a C++17 compiler, <code class="text-cyan-200">CMake 3.16+</code>, <code class="text-cyan-200">nlohmann_json 3.2+</code>,
+              and <code class="text-cyan-200">libcurl</code>. Install <code class="text-cyan-200">libgtk-3-dev</code> to also build
+              <code class="text-violet-200">nyxstrel-launchpad-gui</code>.
+            </p>
+
+            <div class="mt-4 rounded-xl border border-violet-400/25 bg-[#040816] p-4">
+              <div class="mb-2 flex items-center justify-between text-xs text-slate-400">
+                <span class="font-mono">bash</span>
+                <button type="button" id="copyBuildBtn"
+                        class="rounded-md border border-violet-400/30 bg-violet-500/15 px-2.5 py-1 text-[11px] font-semibold text-violet-100 transition hover:border-cyan-400/50">
+                  Copy
+                </button>
+              </div>
+              <pre id="buildSnippet" class="overflow-x-auto text-xs leading-relaxed text-cyan-200"><code>git clone https://github.com/CelestialGlitch88/Nyxstrel-LaunchPad.git
+cd Nyxstrel-LaunchPad
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+./build/nyxstrel-launchpad --help</code></pre>
+            </div>
+          </div>
+
+          <div class="mt-6 rounded-xl border border-cyan-400/25 bg-cyan-500/5 p-4">
+            <div class="text-xs font-bold tracking-wide text-cyan-300 uppercase">Environment Overrides</div>
+            <ul class="mt-2 space-y-1.5 font-mono text-xs text-slate-300">
+              <li><span class="text-violet-300">MC_DIR</span> &mdash; custom Minecraft directory</li>
+              <li><span class="text-violet-300">JAVA</span> &mdash; explicit Java binary path</li>
+              <li><span class="text-violet-300">NYXSTREL_LAUNCHPAD_CLIENT_ID</span> &mdash; custom Azure ID</li>
+              <li><span class="text-violet-300">CURSEFORGE_API_KEY</span> &mdash; optional CurseForge key</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Security & License -->
+    <section id="security" class="scroll-mt-20 py-12">
+      <div class="glass-card rounded-2xl p-6 sm:p-8">
+        <div class="grid gap-6 md:grid-cols-2">
+          <div>
+            <p class="text-xs font-bold tracking-widest text-cyan-300 uppercase">Trust &amp; Verification</p>
+            <h2 class="mt-2 text-2xl font-extrabold text-white">Security &amp; Official Releases</h2>
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">
+              Download binaries exclusively from the official GitHub Releases page and verify the archive's
+              <code class="text-cyan-200">SHA-256</code> hash against the attached <code class="text-cyan-200">checksums.txt</code>.
+              Report vulnerabilities privately via GitHub Security Advisories or Discord (<code class="text-violet-200">@CelestialGlitch91</code>).
+            </p>
+            <div class="mt-5 flex flex-wrap gap-3">
+              <a href="https://github.com/CelestialGlitch88/Nyxstrel-LaunchPad/releases" target="_blank" rel="noopener noreferrer"
+                 class="rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-2.5 text-xs font-semibold text-white transition hover:brightness-110">
+                Download Official Releases
+              </a>
+              <a href="https://github.com/CelestialGlitch88/Nyxstrel-LaunchPad/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer"
+                 class="rounded-xl border border-violet-400/35 bg-violet-500/10 px-4 py-2.5 text-xs font-semibold text-violet-100 transition hover:border-cyan-400/50">
+                Read SECURITY.md
+              </a>
+              <button type="button" id="securityPrivacyBtn"
+                 class="rounded-xl border border-cyan-400/35 bg-cyan-500/10 px-4 py-2.5 text-xs font-semibold text-cyan-200 transition hover:border-cyan-300/60">
+                Privacy Policy
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-violet-500/20 bg-[#070d20]/80 p-5">
+            <div class="text-xs font-bold tracking-wide text-violet-300 uppercase">License</div>
+            <p class="mt-2 text-sm font-semibold text-white">GNU General Public License v3.0 or later (GPL-3.0-or-later)</p>
+            <p class="mt-2 text-xs leading-relaxed text-slate-300">
+              A custom minecraft launcher built to run Minecraft Java, Bedrock and Rust edition.<br />
+              Copyright &copy; 2026 GalacticLagg19.
+            </p>
+            <p class="mt-3 text-xs leading-relaxed text-slate-400">
+              Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <!-- Dedicated Privacy Policy Page View -->
+    <section id="privacyView" class="hidden py-10 sm:py-14" aria-label="Privacy Policy">
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <button type="button" id="backToHomeBtn"
+                class="inline-flex items-center gap-2 rounded-xl border border-violet-400/35 bg-violet-500/10 px-4 py-2 text-xs font-semibold text-violet-100 transition hover:border-cyan-400/50">
+          &larr; Back to Nyxstrel LaunchPad
+        </button>
+        <a href="https://github.com/CelestialGlitch88/Nyxstrel-LaunchPad/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer"
+           class="rounded-xl border border-cyan-400/30 bg-cyan-500/10 px-3.5 py-2 text-xs font-semibold text-cyan-200 transition hover:border-cyan-300/60">
+          View PRIVACY.md on GitHub
+        </a>
+      </div>
+
+      <article class="glass-card rounded-2xl p-6 sm:p-9">
+        <div class="border-b border-violet-500/20 pb-6">
+          <p class="text-xs font-bold tracking-widest text-cyan-300 uppercase">Local-First &middot; Zero Telemetry</p>
+          <h1 class="mt-2 text-3xl font-extrabold text-white sm:text-4xl">Privacy Policy</h1>
+          <p class="mt-2 text-xs font-medium text-slate-400">Last Updated: December 20, 2026 &middot; Nyxstrel LaunchPad (GPL-3.0-or-later)</p>
+          <p class="mt-4 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base">
+            <strong class="text-white">Nyxstrel LaunchPad</strong> collects no telemetry, analytics, crash reports, advertising identifiers,
+            or personal data. There is no developer-operated backend, tracking server, or telemetry endpoint anywhere in the application.
+          </p>
+        </div>
+
+        <div class="mt-7 space-y-7 text-sm leading-relaxed text-slate-300">
+          <div>
+            <h2 class="text-lg font-bold text-white">1. Data Stored Locally on Your Device</h2>
+            <p class="mt-2">All launcher credentials, configuration, and game files stay strictly on your machine:</p>
+            <div class="mt-3 overflow-x-auto rounded-xl border border-violet-500/20 bg-[#030611]">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-violet-500/20 bg-violet-500/10 text-violet-200">
+                  <tr>
+                    <th class="px-4 py-3 font-semibold">Path</th>
+                    <th class="px-4 py-3 font-semibold">Purpose</th>
+                    <th class="px-4 py-3 font-semibold">Protection</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/80">
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-cyan-200">~/.config/nyxstrel-launchpad/account.json</td>
+                    <td class="px-4 py-3">Microsoft OAuth refresh token</td>
+                    <td class="px-4 py-3">Mode <code class="text-violet-200">0600</code> (owner-only), atomic write</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-cyan-200">~/.config/nyxstrel-launchpad/settings.json</td>
+                    <td class="px-4 py-3">Global JVM, Java path, resolution &amp; profile settings</td>
+                    <td class="px-4 py-3">Local config only</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-cyan-200">&lt;.minecraft&gt;/nyxstrel-launchpad/curseforge.key</td>
+                    <td class="px-4 py-3">Optional personal CurseForge API key</td>
+                    <td class="px-4 py-3">Owner-readable only</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-cyan-200">&lt;.minecraft&gt;/nyxstrel-launchpad/bedrock/gplay/</td>
+                    <td class="px-4 py-3">Optional Google Play auth cache for Bedrock</td>
+                    <td class="px-4 py-3">Created only if you run <code class="text-violet-200">bedrock login</code></td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-cyan-200">&lt;.minecraft&gt;/nyxstrel-launchpad/</td>
+                    <td class="px-4 py-3">Instances, options profiles, runtimes, Horizon &amp; Bedrock data</td>
+                    <td class="px-4 py-3">Local game &amp; cache files</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="text-lg font-bold text-white">2. Direct Third-Party Network Connections</h2>
+            <p class="mt-2">
+              Nyxstrel LaunchPad connects directly over HTTPS (with TLS certificate verification and HTTPS-only redirects) only when you invoke a feature that needs it:
+            </p>
+            <ul class="mt-3 space-y-2">
+              <li class="flex items-start gap-2.5"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400"></span><span><strong class="text-white">Microsoft &amp; Xbox Live</strong> (<code class="text-cyan-200">login.microsoftonline.com</code>, <code class="text-cyan-200">xboxlive.com</code>): Azure v2 device-code sign-in and session refresh.</span></li>
+              <li class="flex items-start gap-2.5"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400"></span><span><strong class="text-white">Mojang / Minecraft Services</strong> (<code class="text-cyan-200">api.minecraftservices.com</code>, <code class="text-cyan-200">piston-meta.mojang.com</code>): Profile verification, version manifests, game files, and Java runtimes.</span></li>
+              <li class="flex items-start gap-2.5"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400"></span><span><strong class="text-white">Mod Loaders &amp; Content APIs</strong> (<code class="text-cyan-200">api.modrinth.com</code>, optional CurseForge API, Fabric/Quilt/Forge/NeoForge): Mod/pack search and downloads. Modrinth requests send User-Agent <code class="text-violet-200">GalacticLagg19/nyxstrel-launchpad/0.10</code>.</span></li>
+              <li class="flex items-start gap-2.5"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400"></span><span><strong class="text-white">GitHub</strong> (<code class="text-cyan-200">api.github.com</code>, <code class="text-cyan-200">github.com</code>): Listing <code class="text-violet-200">horizon-rust/horizon</code> releases, checking Major/Minor updates, verifying <code class="text-violet-200">SHA256SUMS</code>, and building Bedrock tools.</span></li>
+              <li class="flex items-start gap-2.5"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400"></span><span><strong class="text-white">Google Play</strong>: Contacted only if you explicitly run <code class="text-violet-200">bedrock login</code> or <code class="text-violet-200">bedrock download</code>.</span></li>
+            </ul>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-2">
+            <div class="rounded-xl border border-violet-500/20 bg-[#030611] p-5">
+              <h2 class="text-base font-bold text-white">3. Project Website</h2>
+              <p class="mt-2 text-xs leading-relaxed text-slate-300">
+                This site (<code class="text-cyan-200">celestialglitch88.github.io/Nyxstrel-LaunchPad</code>) is a static GitHub Pages site with no analytics scripts, tracking pixels, or cookies added by Nyxstrel LaunchPad. Standard hosting logs are governed by GitHub's Privacy Statement.
+              </p>
+            </div>
+            <div class="rounded-xl border border-cyan-500/20 bg-[#030611] p-5">
+              <h2 class="text-base font-bold text-white">4. Your Control &amp; Deletion</h2>
+              <p class="mt-2 text-xs leading-relaxed text-slate-300">
+                Sign out anytime by deleting <code class="text-cyan-200">~/.config/nyxstrel-launchpad/account.json</code>, or remove all launcher data by deleting <code class="text-cyan-200">~/.config/nyxstrel-launchpad/</code> and <code class="text-cyan-200">&lt;.minecraft&gt;/nyxstrel-launchpad/</code>.
+              </p>
+            </div>
+          </div>
+
+          <div class="border-t border-violet-500/20 pt-5 text-xs text-slate-400">
+            Questions? Open an issue or private security advisory on
+            <a href="https://github.com/CelestialGlitch88/Nyxstrel-LaunchPad" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:underline">github.com/CelestialGlitch88/Nyxstrel-LaunchPad</a>
+            or contact <code class="text-violet-200">@CelestialGlitch91</code> on Discord.
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="border-t border-violet-500/20 bg-[#010206]/95 py-8">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-xs text-slate-400 sm:flex-row sm:px-6">
+      <div class="flex items-center gap-2.5">
+        <img src="https://raw.githubusercontent.com/CelestialGlitch88/Nyxstrel-LaunchPad/main/logo.png" alt="Nyxstrel LaunchPad logo" class="h-5 w-5 rounded object-contain" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logo.png';}else{this.classList.add('hidden');}" />
+        <span>Nyxstrel LaunchPad &middot; Copyright &copy; 2026 GalacticLagg19 &middot; GPL-3.0-or-later</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="https://github.com/CelestialGlitch88/Nyxstrel-LaunchPad" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-300">GitHub</a>
+        <a href="https://github.com/CelestialGlitch88/Nyxstrel-LaunchPad/releases" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-300">Releases</a>
+        <a href="https://github.com/CelestialGlitch88/Nyxstrel-LaunchPad/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-300">LICENSE</a>
+        <button type="button" id="footerPrivacyBtn" class="hover:text-cyan-300">Privacy Policy</button>
+        <a href="#top" id="backTopLink" class="hover:text-cyan-300">Back to top</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite"
+       class="pointer-events-none fixed right-4 bottom-5 z-50 translate-y-4 rounded-xl border border-cyan-400/40 bg-[#0b132b]/95 px-4 py-2.5 text-xs font-semibold text-cyan-200 opacity-0 shadow-xl transition duration-200">
+    Copied to clipboard
+  </div>
+
+  <script>
+    const EDITIONS = {
+      java: {
+        badge: 'Mojang Piston-Meta + 5 Mod Loaders',
+        title: 'Minecraft: Java Edition',
+        summary: 'Runs every Mojang manifest release (modern and legacy minecraftArguments), unpacks native libraries, maps legacy/virtual assets, downloads the matching Mojang Java runtime automatically, and manages isolated modded instances.',
+        highlights: [
+          'Vanilla, Fabric, Quilt, Forge, and NeoForge instance creation with custom loader version selection',
+          'Modrinth & CurseForge mod manager with dependency installation, SHA-1 checks, and .mrpack modpacks',
+          'Version-aware options.txt profile translator across Minecraft schema eras (including legacy keycodes)',
+          'Automatic RAM detection (/proc/meminfo) with 25%-RAM -Xmx default and G1GC tuning'
+        ],
+        path: '~/.minecraft/nyxstrel-launchpad/instances/',
+        command: 'nyxstrel-launchpad instance create mypack 26.3 fabric && nyxstrel-launchpad instance launch mypack'
+      },
+      horizon: {
+        badge: 'horizon-rust/horizon GitHub Releases',
+        title: 'Horizon (Rust Edition)',
+        summary: 'Plays Horizon—the native Rust rewrite of Minecraft: Java Edition—straight from horizon-rust/horizon GitHub releases without needing a separate Horizon launcher, reusing your existing ~/.minecraft game files.',
+        highlights: [
+          'Version selector backed by GitHub Releases (automatically filters to playable horizon-linux-x86_64.tar.gz builds)',
+          'Isolated per-release directories under horizon/builds/<tag>/ so switching versions keeps local builds intact',
+          'Smart update checker: auto-updates on Major/breaking releases or Minecraft version bumps; asks you on Minor updates',
+          'SHA256SUMS verification and automatic horizon-prepare resource preparation from your vanilla files'
+        ],
+        path: '~/.minecraft/nyxstrel-launchpad/horizon/builds/<tag>/',
+        command: 'nyxstrel-launchpad horizon versions && nyxstrel-launchpad horizon nightly'
+      },
+      bedrock: {
+        badge: 'Linux Native via mcpelauncher',
+        title: 'Minecraft: Bedrock Edition',
+        summary: 'Builds and runs the open-source minecraft-linux (mcpelauncher) client on Linux with Google Play downloader integration, local APK/XAPK/APKS extraction, and an ELF-validated x86_64 native mod manager.',
+        highlights: [
+          'One-command source build of mcpelauncher-client and Google Play tools (gplaydl / gplayver)',
+          'Sign in to Google Play to download your owned Android copy, or import local APK / XAPK / APKS splits',
+          'Native .so mod manager: validates x86_64 ELF binaries and supports enable, disable, and remove',
+          'Keeps worlds, settings, cache, and extracted game files cleanly under horizon-free bedrock/ paths'
+        ],
+        path: '~/.minecraft/nyxstrel-launchpad/bedrock/',
+        command: 'nyxstrel-launchpad bedrock build && nyxstrel-launchpad bedrock play'
+      }
+    };
+
+    const FEATURES = [
+      {
+        title: 'Azure v2 Microsoft Authentication',
+        cat: 'core',
+        tag: 'Core & Auth',
+        desc: 'Standalone Microsoft device-code flow through Azure v2, Xbox Live, XSTS, and Minecraft Services. Stores only the refresh token with 0600 permissions—no legacy Live SDK fallback.'
+      },
+      {
+        title: 'Full Vanilla Java Support',
+        cat: 'core',
+        tag: 'Core & Auth',
+        desc: 'Downloads and launches every version Mojang lists, handling both modern arguments and legacy minecraftArguments, native libraries, legacy/virtual assets, and Mojang Java runtimes.'
+      },
+      {
+        title: 'Smart RAM & JVM Auto-Tuning',
+        cat: 'core',
+        tag: 'Core & Auth',
+        desc: 'Reads system memory from /proc/meminfo, calculates a 25%-RAM default heap in 128 MB steps, applies G1GC flags, auto-detects installed Javas, and supports per-instance overrides.'
+      },
+      {
+        title: 'Multi-Loader Instances',
+        cat: 'modding',
+        tag: 'Instances & Mods',
+        desc: 'Create isolated or custom-directory instances for Vanilla, Fabric, Quilt, Forge, and NeoForge with loader version picking, optional groups, and safe instance cleanup.'
+      },
+      {
+        title: 'Modrinth & CurseForge Manager',
+        cat: 'modding',
+        tag: 'Instances & Mods',
+        desc: 'Search, install, update, toggle, and remove mods, datapacks, resource packs, shaders, plugins, and Modrinth modpacks with dependency resolution and SHA-1 verification.'
+      },
+      {
+        title: 'Version-Aware options.txt Profiles',
+        cat: 'modding',
+        tag: 'Instances & Mods',
+        desc: 'Author named options.txt profiles once and apply them across Minecraft eras—automatically translating renamed keys (fancyGraphics/graphicsMode, clouds, keycodes) per version.'
+      },
+      {
+        title: 'Horizon Version Selector',
+        cat: 'horizon',
+        tag: 'Horizon (Rust)',
+        desc: 'Fetches playable Linux x86_64 releases directly from horizon-rust/horizon, verifies SHA256SUMS, and keeps each tag in its own build directory for instant switching.'
+      },
+      {
+        title: 'Major vs. Minor Update Control',
+        cat: 'horizon',
+        tag: 'Horizon (Rust)',
+        desc: 'Checks GitHub on launch: Major updates (SemVer bump, breaking/security notes, or new Minecraft target) update automatically, while Minor updates let you choose when to upgrade.'
+      },
+      {
+        title: 'Native Bedrock on Linux',
+        cat: 'bedrock',
+        tag: 'Bedrock',
+        desc: 'Clones and builds mcpelauncher + Google Play tools, downloads your owned Bedrock build or imports local APK/XAPK/APKS files, and launches natively.'
+      },
+      {
+        title: 'ELF-Validated Bedrock .so Mods',
+        cat: 'bedrock',
+        tag: 'Bedrock',
+        desc: 'Inspects ELF headers to accept only x86_64 shared libraries, letting you add, list, enable, disable, and remove native Bedrock mods from CLI or GUI.'
+      },
+      {
+        title: 'Cross-Launcher Detection',
+        cat: 'interface',
+        tag: 'CLI, GUI & Security',
+        desc: 'Discovers existing versions in ~/.minecraft alongside Prism Launcher, PolyMC, and MultiMC instances so you can see everything installed on your machine.'
+      },
+      {
+        title: 'Unified CLI + Optional GTK3 GUI',
+        cat: 'interface',
+        tag: 'CLI, GUI & Security',
+        desc: 'The GTK3 desktop front end streams live output directly from the nyxstrel-launchpad CLI binary—zero duplicated logic, direct execvp spawning, and GPL-3.0-or-later licensing.'
+      }
+    ];
+
+    const CLI_GROUPS = {
+      java: [
+        { cmd: 'nyxstrel-launchpad login', note: 'Sign in with Microsoft Azure v2 device-code flow' },
+        { cmd: 'nyxstrel-launchpad auth', note: 'Verify your stored session, username, and UUID' },
+        { cmd: 'nyxstrel-launchpad install 26.3', note: 'Download game files & Mojang Java runtime without launching' },
+        { cmd: 'nyxstrel-launchpad launch latest --profile fps', note: 'Launch Java Edition with an optional options.txt profile' },
+        { cmd: 'nyxstrel-launchpad installs && nyxstrel-launchpad jvm', note: 'Inspect installed versions, other launchers, and RAM/JVM defaults' }
+      ],
+      instances: [
+        { cmd: 'nyxstrel-launchpad instance create fabric26 26.3 fabric', note: 'Create an isolated modded instance (vanilla|fabric|quilt|forge|neoforge)' },
+        { cmd: 'nyxstrel-launchpad instance launch fabric26', note: 'Launch a specific instance with its own game dir and JVM overrides' },
+        { cmd: 'nyxstrel-launchpad mods search sodium --instance fabric26 --source both', note: 'Search Modrinth & CurseForge for compatible mods' },
+        { cmd: 'nyxstrel-launchpad mods install sodium --instance fabric26', note: 'Install a mod + required dependencies with SHA-1 verification' },
+        { cmd: 'nyxstrel-launchpad mods install-modpack fabulously-optimized', note: 'Create a new instance directly from a Modrinth modpack' }
+      ],
+      profiles: [
+        { cmd: 'nyxstrel-launchpad profiles', note: 'List all saved options.txt profiles' },
+        { cmd: 'nyxstrel-launchpad profile new low-end --from-current', note: 'Capture your current options.txt into a reusable profile' },
+        { cmd: 'nyxstrel-launchpad profile set low-end renderDistance 8', note: 'Set a key in a profile (automatically translated per MC version)' },
+        { cmd: 'nyxstrel-launchpad profile options --version 1.20.1', note: 'Inspect every options.txt key supported by a specific version' },
+        { cmd: 'nyxstrel-launchpad profile use low-end --instance fabric26', note: 'Bind a profile to apply automatically before every launch' }
+      ],
+      horizon: [
+        { cmd: 'nyxstrel-launchpad horizon versions', note: 'List playable releases from horizon-rust/horizon (+ installed status)' },
+        { cmd: 'nyxstrel-launchpad horizon nightly', note: 'Play a release (auto-updates on Major; prompts on Minor)' },
+        { cmd: 'nyxstrel-launchpad horizon check nightly', note: 'Check GitHub for Major vs. Minor updates without launching' },
+        { cmd: 'nyxstrel-launchpad horizon update nightly', note: 'Force-update a selected Horizon release and launch it' },
+        { cmd: 'nyxstrel-launchpad horizon nightly --no-update', note: 'Skip the GitHub update check and launch immediately' }
+      ],
+      bedrock: [
+        { cmd: 'nyxstrel-launchpad bedrock build', note: 'Clone and build mcpelauncher + Google Play tools from source' },
+        { cmd: 'nyxstrel-launchpad bedrock login && nyxstrel-launchpad bedrock download', note: 'Sign in to Google Play and download your owned Bedrock build' },
+        { cmd: 'nyxstrel-launchpad bedrock import base.apk split.apk', note: 'Extract x86_64 game files from local APK / XAPK / APKS files' },
+        { cmd: 'nyxstrel-launchpad bedrock mods add mymod.so', note: 'Install an ELF-verified x86_64 native Bedrock mod' },
+        { cmd: 'nyxstrel-launchpad bedrock play', note: 'Launch Minecraft: Bedrock Edition natively on Linux' }
+      ]
+    };
+
+    let activeEdition = 'java';
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let activeCli = 'java';
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-4');
+      el.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-4');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2000);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copied command to clipboard')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied command to clipboard');
+      } catch (e) {
+        showToast('Press Ctrl+C to copy');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderEdition() {
+      const ed = EDITIONS[activeEdition];
+      const panel = document.getElementById('editionPanel');
+      panel.innerHTML = `
+        <div class="grid gap-6 lg:grid-cols-12">
+          <div class="lg:col-span-7">
+            <span class="inline-flex rounded-full border border-cyan-400/35 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-200">${ed.badge}</span>
+            <h3 class="mt-3 text-2xl font-extrabold text-white">${ed.title}</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-300">${ed.summary}</p>
+            <ul class="mt-5 space-y-2.5 text-sm text-slate-200">
+              ${ed.highlights.map(h => `
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400"></span>
+                  <span>${h}</span>
+                </li>`).join('')}
+            </ul>
+          </div>
+          <div class="flex flex-col justify-between gap-4 rounded-xl border border-violet-500/25 bg-[#060b1c]/90 p-5 lg:col-span-5">
+            <div>
+              <div class="text-[11px] font-bold tracking-wider text-violet-300 uppercase">Storage Layout</div>
+              <div class="mt-1.5 rounded-lg border border-slate-800 bg-[#040814] px-3 py-2 font-mono text-xs text-cyan-200 break-all">${ed.path}</div>
+            </div>
+            <div>
+              <div class="mb-1.5 flex items-center justify-between">
+                <span class="text-[11px] font-bold tracking-wider text-cyan-300 uppercase">Quick Launch</span>
+                <button type="button" id="copyEditionCmd"
+                        class="rounded-md border border-violet-400/30 bg-violet-500/15 px-2.5 py-1 text-[11px] font-semibold text-violet-100 transition hover:border-cyan-400/50">
+                  Copy
+                </button>
+              </div>
+              <pre class="overflow-x-auto rounded-lg border border-slate-800 bg-[#040814] p-3 font-mono text-xs leading-relaxed text-violet-200"><code>${ed.command}</code></pre>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('copyEditionCmd').addEventListener('click', () => copyText(ed.command));
+    }
+
+    function renderFeatures() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = FEATURES.filter(f => {
+        const catOk = activeCategory === 'all' || f.cat === activeCategory;
+        const textOk = !q || f.title.toLowerCase().includes(q) || f.desc.toLowerCase().includes(q) || f.tag.toLowerCase().includes(q);
+        return catOk && textOk;
+      });
+
+      document.getElementById('featureCount').textContent = `${filtered.length} of ${FEATURES.length} features`;
+      const grid = document.getElementById('featuresGrid');
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="glass-card col-span-full rounded-2xl p-8 text-center">
+            <p class="text-sm font-semibold text-slate-200">No features match "${searchQuery.replace(/</g, '&lt;')}".</p>
+            <button type="button" id="resetFiltersBtn"
+                    class="mt-3 rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-3.5 py-1.5 text-xs font-semibold text-cyan-200">
+              Reset filters
+            </button>
+          </div>`;
+        document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+          activeCategory = 'all';
+          searchQuery = '';
+          document.getElementById('featureSearch').value = '';
+          updateCategoryPills();
+          renderFeatures();
+        });
+        return;
+      }
+
+      grid.innerHTML = filtered.map(f => `
+        <article class="glass-card glass-card-hover flex flex-col justify-between rounded-2xl p-5">
+          <div>
+            <span class="inline-flex rounded-full border border-violet-400/30 bg-violet-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-violet-200">${f.tag}</span>
+            <h3 class="mt-3 text-base font-bold text-white">${f.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-300">${f.desc}</p>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function updateCategoryPills() {
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        const active = btn.dataset.cat === activeCategory;
+        btn.classList.toggle('pill-active', active);
+        btn.classList.toggle('bg-violet-500/10', !active);
+        btn.classList.toggle('text-slate-300', !active);
+      });
+    }
+
+    function renderCli() {
+      const items = CLI_GROUPS[activeCli] || [];
+      const list = document.getElementById('cliList');
+      list.innerHTML = items.map((item, idx) => `
+        <div class="rounded-xl border border-violet-500/20 bg-[#060b1c]/90 p-3.5">
+          <div class="flex items-start justify-between gap-3">
+            <code class="overflow-x-auto text-xs font-medium text-cyan-200">${item.cmd}</code>
+            <button type="button" data-cli-idx="${idx}"
+                    class="cli-copy-btn shrink-0 rounded-md border border-violet-400/30 bg-violet-500/15 px-2.5 py-1 text-[11px] font-semibold text-violet-100 transition hover:border-cyan-400/50">
+              Copy
+            </button>
+          </div>
+          <p class="mt-1.5 text-xs text-slate-400">${item.note}</p>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.cli-copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = items[Number(btn.dataset.cliIdx)];
+          if (item) copyText(item.cmd);
+        });
+      });
+    }
+
+    // Event wiring
+    document.querySelectorAll('.edition-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeEdition = btn.dataset.edition;
+        document.querySelectorAll('.edition-tab').forEach(b => {
+          const on = b.dataset.edition === activeEdition;
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+          b.classList.toggle('tab-active', on);
+          b.classList.toggle('bg-violet-500/10', !on);
+          b.classList.toggle('text-slate-300', !on);
+        });
+        renderEdition();
+      });
+    });
+
+    document.querySelectorAll('.cat-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.cat;
+        updateCategoryPills();
+        renderFeatures();
+      });
+    });
+
+    document.getElementById('featureSearch').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderFeatures();
+    });
+
+    document.querySelectorAll('.cli-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCli = btn.dataset.cli;
+        document.querySelectorAll('.cli-tab').forEach(b => {
+          const on = b.dataset.cli === activeCli;
+          b.classList.toggle('pill-active', on);
+          b.classList.toggle('bg-violet-500/10', !on);
+          b.classList.toggle('text-slate-300', !on);
+        });
+        renderCli();
+      });
+    });
+
+    document.getElementById('copyBuildBtn').addEventListener('click', () => {
+      copyText(document.getElementById('buildSnippet').textContent.trim());
+    });
+
+    const mobileBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileBtn.addEventListener('click', () => {
+      const open = mobileMenu.classList.toggle('hidden') === false;
+      mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        mobileBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // Page view switching (Home <-> Privacy Policy)
+    function showPage(page, scrollTarget) {
+      const home = document.getElementById('homeView');
+      const privacy = document.getElementById('privacyView');
+      const navPrivacy = document.getElementById('navPrivacyBtn');
+      const isPrivacy = page === 'privacy';
+      home.classList.toggle('hidden', isPrivacy);
+      privacy.classList.toggle('hidden', !isPrivacy);
+      navPrivacy.classList.toggle('text-cyan-300', isPrivacy);
+      mobileMenu.classList.add('hidden');
+      mobileBtn.setAttribute('aria-expanded', 'false');
+      if (isPrivacy) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (scrollTarget) {
+        const el = document.querySelector(scrollTarget);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    ['navPrivacyBtn', 'mobilePrivacyBtn', 'securityPrivacyBtn', 'footerPrivacyBtn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', () => showPage('privacy'));
+    });
+
+    document.getElementById('backToHomeBtn').addEventListener('click', () => showPage('home'));
+
+    document.querySelectorAll('.home-nav-link').forEach(link => {
+      link.addEventListener('click', e => {
+        if (!document.getElementById('privacyView').classList.contains('hidden')) {
+          e.preventDefault();
+          showPage('home', link.getAttribute('href'));
+        }
+      });
+    });
+
+    document.querySelector('a[href="#top"]').addEventListener('click', e => {
+      if (!document.getElementById('privacyView').classList.contains('hidden')) {
+        e.preventDefault();
+        showPage('home');
+      }
+    });
+
+    if (window.location.hash === '#privacy') {
+      showPage('privacy');
+    }
+
+    // Initial render
+    renderEdition();
+    renderFeatures();
+    renderCli();
+  </script>
+</body>
+</html>
