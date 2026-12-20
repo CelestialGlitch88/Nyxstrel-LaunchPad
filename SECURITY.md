@@ -102,7 +102,7 @@ As Nyxstrel LaunchPad grows and welcomes external contributors, all code, assets
 ## Verifying Official Releases
 
 To ensure you are running an authentic, untampered version of Nyxstrel LaunchPad:
-* Download binaries **only** from the official **[Releases Page](https://github.com/[OWNER/NYXSTREL-LAUNCHPAD]/releases)** or **[Web Page](https://celestialglitch88.github.io/Nyxstrel-LaunchPad)**.
+* Download binaries **only** from the official **[Releases Page](https://github.com/CelestialGlitch88/Nyxstrel-LaunchPad/releases)** or **[Web Page](https://celestialglitch88.github.io/Nyxstrel-LaunchPad)**.
 * Verify the cryptographic hash (`SHA-256`) of your downloaded archive against the `checksums.txt` file attached to each official release.
 
 ---
