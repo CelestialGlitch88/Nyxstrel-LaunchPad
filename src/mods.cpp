@@ -234,6 +234,14 @@ bool latest_for(const Instance& inst, const std::string& project, Pick& out, std
 }
 
 bool download_checked(const fs::path& dir, const Pick& p, std::string& err) {
+    if (p.filename.empty() || p.filename[0] == '.' ||
+        p.filename.find('/') != std::string::npos ||
+        p.filename.find('\\') != std::string::npos ||
+        p.filename.find("..") != std::string::npos ||
+        fs::path(p.filename).filename().string() != p.filename) {
+        err = "refusing unsafe filename from remote API: " + p.filename;
+        return false;
+    }
     fs::path dest = dir / p.filename;
     std::error_code ec;
     fs::create_directories(dir, ec);
