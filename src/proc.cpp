@@ -22,6 +22,7 @@
 
 int spawn(const std::vector<std::string>& argv, std::string* out, const std::filesystem::path* cwd,
           const std::string* in, const char* stop_on) {
+    if (argv.empty() || argv[0].empty()) return -1;
     int fds[2] = {-1, -1}, ins[2] = {-1, -1};
     if (out && pipe(fds) != 0) return -1;
     if (in && pipe(ins) != 0) { if (out) { close(fds[0]); close(fds[1]); } return -1; }
