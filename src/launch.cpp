@@ -106,6 +106,13 @@ bool read_json(const fs::path& p, json& out) {
 bool load_own_meta(const std::string& requested, const fs::path& root,
                    std::string& id, json& meta, std::string& err) {
     id = requested;
+    if (id.empty() || id[0] == '.' ||
+        id.find('/') != std::string::npos ||
+        id.find('\\') != std::string::npos ||
+        id.find("..") != std::string::npos) {
+        err = "unsafe version id: " + id;
+        return false;
+    }
     if (id != "latest") {
         fs::path cached = root / "versions" / id / (id + ".json");
         if (fs::exists(cached) && read_json(cached, meta)) return true;  // works offline
