@@ -90,7 +90,7 @@ int bedrock_build(const std::string& urlArg, std::string& err) {
 
     if (!fs::exists(src / ".git")) {
         std::string url = urlArg.empty() ? UPSTREAM : urlArg;
-        if (url[0] == '-') { err = "that is not a repository URL: " + url; return -1; }   // would be read as a git option
+        if (url.rfind("https://", 0) != 0) { err = "repository URL must start with https://: " + url; return -1; }
         std::cout << "Cloning " << url << " (about 470 MB with submodules)..." << std::endl;
         if (spawn({"git", "clone", "--depth", "1", "--recurse-submodules", "--shallow-submodules", "-j", "4",
                    "--", url, src.string()}) != 0) {
