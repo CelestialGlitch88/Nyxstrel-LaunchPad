@@ -1,0 +1,11 @@
+```txt
+# Nyxstrel LaunchPad
+# Copyright (C) 2026 GalacticLagg19
+# Licensed under the GNU General Public License v3.0 (GPL-3.0).
+#
+# Public search engine indexing is permitted.
+# No crawler restrictions are imposed by this file.
+
+User-agent: *
+Allow: /
+```
