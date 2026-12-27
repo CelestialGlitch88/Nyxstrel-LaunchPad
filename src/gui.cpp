@@ -21,6 +21,8 @@
 #include "http.hpp"
 #include "instances.hpp"
 #include "mods.hpp"
+#include "skinstudio.hpp"
+#include "auth.hpp"
 #include "launch.hpp"
 #include "optionprofiles.hpp"
 #include "settings.hpp"
@@ -734,6 +736,13 @@ static GtkWidget* mods_tree(GtkListStore* store, std::initializer_list<const cha
     int k = 0;
     for (auto* c : cols) gtk_tree_view_append_column(GTK_TREE_VIEW(t), gtk_tree_view_column_new_with_attributes(c, gtk_cell_renderer_text_new(), "text", k++, nullptr));
     return t;
+}
+
+static void manage_skins(GtkWidget*) {
+    std::string err;
+    auto s = get_session(err);
+    if (!s) { log_line("Skins: " + err); return; }
+    open_skin_studio(s->accessToken);
 }
 
 static void manage_mods(GtkWidget*) {
@@ -1849,6 +1858,7 @@ int main(int argc, char** argv) {
     GtkWidget* acct = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     gtk_box_pack_start(GTK_BOX(acct), button("Log in", G_CALLBACK(java_login)), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(acct), button("Check account", G_CALLBACK(java_auth)), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(acct), button("Skins & capes...", G_CALLBACK(manage_skins)), FALSE, FALSE, 0);
     gtk_box_pack_end(GTK_BOX(acct), play, FALSE, FALSE, 0);
     gtk_widget_set_size_request(play, 140, -1);
     gtk_box_pack_start(GTK_BOX(jp), section("Account", acct), FALSE, FALSE, 0);
