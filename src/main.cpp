@@ -20,6 +20,7 @@
 #include "horizon.hpp"
 #include "instances.hpp"
 #include "mods.hpp"
+#include "skins.hpp"
 #include "launch.hpp"
 #include "optionprofiles.hpp"
 #include <algorithm>
@@ -55,6 +56,36 @@ int main(int argc, char** argv) {
         auto s = get_session(err);
         if (!s) { std::cerr << "auth: " << err << "\n"; return 1; }
         std::cout << "user: " << s->username << "\nuuid: " << s->uuid << "\nstatus: valid\n";
+        return 0;
+    }
+    if (cmd == "skin" || cmd == "cape") {   // skin show|set <png> [--slim]|reset    cape list|set <name>|hide
+        std::string sub = argc > 2 ? argv[2] : "", arg = argc > 3 ? argv[3] : "";
+        bool skin = cmd == "skin";
+        if (skin ? !(sub == "show" || sub == "reset" || (sub == "set" && !arg.empty())) : !(sub == "list" || sub == "hide" || (sub == "set" && !arg.empty()))) {
+            std::cerr << "usage: nyxstrel-launchpad skin show | set <file.png> [--slim] | reset\n       nyxstrel-launchpad cape list | set <name> | hide\n";
+            return 1;
+        }
+        auto s = get_session(err);
+        if (!s) { std::cerr << cmd << ": " << err << "\n"; return 1; }
+        SkinProfile p;
+        bool ok = true;
+        if (skin && sub == "set") ok = upload_skin(s->accessToken, arg, has_flag(argc, argv, "--slim") ? "slim" : "classic", err);
+        else if (skin && sub == "reset") ok = reset_skin(s->accessToken, err);
+        else if (!skin && sub == "hide") ok = set_cape(s->accessToken, "", err);
+        else if (fetch_skin_profile(s->accessToken, p, err)) {
+            if (sub == "show") std::cout << "model: " << (p.variant.empty() ? "default" : p.variant) << "\nurl: " << p.skinUrl << "\n";
+            else if (sub == "list") {
+                for (auto& c : p.capes) std::cout << (c.active ? "* " : "  ") << c.name << "\n";
+                if (p.capes.empty()) std::cout << "this account owns no capes\n";
+            } else {
+                std::string id;
+                for (auto& c : p.capes) if (c.name == arg || c.id == arg) id = c.id;
+                if (id.empty()) { err = "you do not own a cape called " + arg; ok = false; }
+                else ok = set_cape(s->accessToken, id, err);
+            }
+        } else ok = false;
+        if (!ok) { std::cerr << cmd << ": " << err << "\n"; return 1; }
+        if (sub == "set" || sub == "reset" || sub == "hide") std::cout << "done\n";
         return 0;
     }
     if (cmd == "launch") {
