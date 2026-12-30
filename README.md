@@ -50,7 +50,7 @@ cmake --build build -j
 ## Security & Privacy
 
 * **Security Policy ([`SECURITY.md`](SECURITY.md)):** Details supported versions, private vulnerability reporting (GitHub Security Advisories or Discord `@CelestialGlitch91`), Safe Harbor, contributor security rules, and verifying official releases via `checksums.txt`.
-* **Privacy Policy ([`PRIVACY.md`](PRIVACY.md)):** Zero telemetry or analytics, no developer-operated backend settings stay strictly on your device and connect directly over HTTPS only to the official services you invoke(I can't afford to take your data bruh).
+* **Privacy Policy ([`PRIVACY.md`](PRIVACY.md)):** Zero telemetry or analytics, no developer-operated backend settings stay strictly on your device and connect directly over HTTPS only to the official services you invoke (I can't afford to take your data bruh).
 
 ## License
 
